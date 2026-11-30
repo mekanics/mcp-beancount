@@ -4,6 +4,15 @@ All notable changes to mcp-beancount are documented here.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-11-30
+
+### Added
+
+- **`get_prices` tool** — query explicit Beancount `price` directives with optional
+  commodity/pair filters, newest-first results, history, limits, and source provenance.
+- Documented the distinction between explicit market marks and transaction-derived
+  implicit prices, including when to use `get_prices` versus `query`.
+
 ## [0.4.0] — 2026-03-29
 
 ### Fixed
