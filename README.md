@@ -145,7 +145,27 @@ get_transactions(since="2026-01-01")
 
 # Raw BQL query
 query("SELECT account, sum(position) WHERE account ~ 'Assets' GROUP BY account")
+
+# Latest explicit price directive, with source provenance
+query("""
+SELECT meta['filename'] AS filename,
+       meta['lineno'] AS lineno,
+       date, currency, amount
+FROM prices
+WHERE currency = 'EXAMPLE'
+  AND meta['__implicit_prices__'] IS NULL
+ORDER BY date DESC
+""")
 ```
+
+**Price queries include implicit prices by default.** `FROM prices` can return
+both explicit `price` directives and prices derived from transaction costs
+(`from_cost`) or prices (`from_price`), tagged in `meta['__implicit_prices__']`.
+Implicit cost-based quotes look identical to directive rows but are historical
+trade prices, not live market marks; mistaking them for directives caused an
+incorrect "stale price" conclusion in production use. To retrieve only explicit
+directive marks, add `meta['__implicit_prices__'] IS NULL` to the `WHERE`
+clause. Select `meta['filename']` and `meta['lineno']` for source provenance.
 
 ---
 

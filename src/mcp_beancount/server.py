@@ -142,6 +142,16 @@ def query(bql: str) -> dict:
         bql: BQL query string (e.g. "SELECT account, sum(position) WHERE
              account ~ 'Assets' GROUP BY account").
 
+    Price queries:
+        FROM prices can mix explicit price directives with implicit prices
+        derived from transaction costs (from_cost) and prices (from_price),
+        tagged in meta['__implicit_prices__']. For only live directive marks,
+        filter with meta['__implicit_prices__'] IS NULL and select
+        meta['filename'] and meta['lineno'] for source provenance. Implicit
+        cost-based quotes look identical to directives but are historical
+        trade prices, not market marks; conflating them caused an incorrect
+        "stale price" conclusion in production use.
+
     Returns:
         dict with "columns" (list of column names) and "rows" (list of dicts).
         On error: {"error": "...", "rows": []}.
