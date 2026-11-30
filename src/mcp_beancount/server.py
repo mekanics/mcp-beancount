@@ -11,6 +11,7 @@ from mcp_beancount.loader import BeancountLoader
 from mcp_beancount.tools.balances import get_balances as _get_balances
 from mcp_beancount.tools.income_statement import get_income_statement as _get_income_statement
 from mcp_beancount.tools.net_worth import get_net_worth as _get_net_worth
+from mcp_beancount.tools.prices import get_prices as _get_prices
 from mcp_beancount.tools.query import run_bql_query
 from mcp_beancount.tools.transactions import get_transactions as _get_transactions
 
@@ -135,6 +136,43 @@ def get_transactions(
 
 
 @mcp.tool()
+def get_prices(
+    commodity: str | None = None,
+    base: str | None = None,
+    quote: str | None = None,
+    latest_only: bool = True,
+    limit: int = 50,
+) -> dict:
+    """Get explicit market prices with source provenance.
+
+    Explicit market marks only; implicit transaction-cost prices are excluded —
+    use the generic query tool for those.
+
+    Args:
+        commodity: Commodity/currency filter (e.g. "VT" or "USD"). Optional.
+        base: Alias for commodity, for base/quote pair queries. Optional.
+        quote: Price currency filter (e.g. "USD"). Optional.
+        latest_only: If true, return the latest mark per commodity/currency
+                     pair; if false, return the recent series. Default true.
+        limit: Maximum number of marks to return (capped at 200). Default 50.
+
+    Returns:
+        Dict with a convenience summary and "prices" sorted newest first. Each
+        price contains date, commodity, price, currency, filename, and lineno.
+    """
+    entries, _errors, options = loader.get()
+    return _get_prices(
+        entries,
+        options,
+        commodity=commodity,
+        base=base,
+        quote=quote,
+        latest_only=latest_only,
+        limit=limit,
+    )
+
+
+@mcp.tool()
 def query(bql: str) -> dict:
     """Execute a BQL (Beancount Query Language) query.
 
@@ -143,6 +181,7 @@ def query(bql: str) -> dict:
              account ~ 'Assets' GROUP BY account").
 
     Price queries:
+        Prefer get_prices for explicit market marks with source provenance.
         FROM prices can mix explicit price directives with implicit prices
         derived from transaction costs (from_cost) and prices (from_price),
         tagged in meta['__implicit_prices__']. For only live directive marks,
